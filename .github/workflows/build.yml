@@ -1,0 +1,45 @@
+name: Build Windows x86
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC x86
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Configure DLL (Win32)
+        run: cmake -S dll -B dll/build -A Win32
+
+      - name: Build DLL
+        run: cmake --build dll/build --config Release
+
+      - name: Configure Injector (Win32)
+        run: cmake -S tools -B tools/build -A Win32
+
+      - name: Build Injector
+        run: cmake --build tools/build --config Release
+
+      - name: Package artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item dll/build/Release/eldorado_bots.dll artifact/
+          Copy-Item tools/build/Release/injector.exe artifact/
+          Copy-Item dll/offsets.ini.template artifact/offsets.ini.template
+          Copy-Item README.md artifact/README.md
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eldewrito-learning-bots-win32
+          path: artifact/
+          if-no-files-found: error
