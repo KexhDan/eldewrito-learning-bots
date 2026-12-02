@@ -1,0 +1,75 @@
+; ElDewrito Learning Bots - offsets.ini
+;
+; How to use:
+;   1. Copy this file to the same folder as eldorado_bots.dll
+;   2. Rename it to offsets.ini
+;   3. Fill in the values below using Cheat Engine / x64dbg.
+;
+; IMPORTANT: eldorado.exe is 32-bit. All addresses are 32-bit pointers.
+; If "relative = 1" (default), addresses are RVAs from the module base
+; (eldorado.exe). If "relative = 0", write the absolute address from CE.
+;
+; If you do not know a field yet, leave it as 0. The DLL will fall back
+; to neutral defaults for that field.
+
+[module]
+; Process / module name (used when resolving the base address)
+name = eldorado.exe
+
+[options]
+relative = 1
+bots     = 4
+tickHz   = 10
+host     = 127.0.0.1
+port     = 47777
+
+; ---------------------------------------------------------------------------
+; STATE (what the DLL reads from the game process)
+; ---------------------------------------------------------------------------
+; The DLL reads these bytes starting at:
+;   address = state.base + (bot_index * state.stride)
+;
+; Fill in once you find the first bot's struct and the stride to the next.
+
+[state]
+base   = 0x00000000
+stride = 0x00000000
+
+; Offsets *within* each bot struct (added to the base+stride address):
+posX         = 0x00000000
+posY         = 0x00000000
+posZ         = 0x00000000
+playerX      = 0x00000000
+playerY      = 0x00000000
+playerZ      = 0x00000000
+botHealth    = 0x00000000
+playerHealth = 0x00000000
+botWeapon    = 0x00000000
+playerWeapon = 0x00000000
+distance     = 0x00000000
+matchTime    = 0x00000000
+kills        = 0x00000000
+deaths       = 0x00000000
+aimError     = 0x00000000
+
+; ---------------------------------------------------------------------------
+; PARAMS (what the DLL writes back into the game process)
+; ---------------------------------------------------------------------------
+; The DLL writes these floats starting at:
+;   address = params.base + (bot_index * state.stride)
+;
+; These are the values you want the bot AI to read (aim jitter, aggression,
+; reaction time, etc.). If the game does not expose these fields, leave
+; them as 0 and the DLL will not touch them. You can always use the
+; params in your own Lua mod hook instead.
+
+[params]
+base          = 0x00000000
+aimJitter     = 0x00000000
+reactionDelay = 0x00000000
+strafePeriod  = 0x00000000
+aggression    = 0x00000000
+preferredDist = 0x00000000
+grenadeBias   = 0x00000000
+aimLead       = 0x00000000
+skill         = 0x00000000
