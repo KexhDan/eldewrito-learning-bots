@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <thread>
 #include <vector>
@@ -86,7 +87,35 @@ void worker() {
     std::vector<BotParams> last(static_cast<size_t>(cfg.bots), neutralParams());
     const DWORD delay = 1000 / cfg.tickHz;
 
+    using SpawnFn0 = void(__cdecl*)();
+    using SpawnFn1 = void(__cdecl*)(int);
+    uintptr_t spawnAddr = 0;
+    if (cfg.spawnEnabled && cfg.spawnFunc != 0) {
+        uintptr_t spawnBase = cfg.relative
+            ? reinterpret_cast<uintptr_t>(::GetModuleHandleA(cfg.module.c_str()))
+            : 0;
+        spawnAddr = spawnBase + cfg.spawnFunc;
+    }
+    bool spawnKeyDown = false;
+
     while (g_running.load()) {
+        // Optional: trigger bot spawn on hotkey edge. OFF by default.
+        // You must provide a verified spawn.func for your exact ElDewrito build.
+        if (spawnAddr != 0) {
+            bool down = (::GetAsyncKeyState(cfg.spawnHotkey) & 0x8000) != 0;
+            if (down && !spawnKeyDown) {
+                for (int s = 0; s < cfg.spawnCount && g_running.load(); ++s) {
+                    if (cfg.spawnArgType == "int") {
+                        reinterpret_cast<SpawnFn1>(spawnAddr)(cfg.spawnArg);
+                    } else {
+                        reinterpret_cast<SpawnFn0>(spawnAddr)();
+                    }
+                    if (cfg.spawnDelayMs > 0) ::Sleep(static_cast<DWORD>(cfg.spawnDelayMs));
+                }
+            }
+            spawnKeyDown = down;
+        }
+
         for (int i = 0; i < cfg.bots; ++i) {
             uintptr_t stateAddr = cfg.stateBase + static_cast<uintptr_t>(i) * cfg.botStride;
             uintptr_t paramAddr = cfg.paramsBase + static_cast<uintptr_t>(i) * cfg.botStride;
