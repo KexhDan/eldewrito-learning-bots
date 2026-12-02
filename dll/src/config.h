@@ -26,6 +26,16 @@ struct Config {
     uintptr_t pAimJitter = 0, pReactionDelay = 0, pStrafePeriod = 0;
     uintptr_t pAggression = 0, pPreferredDist = 0, pGrenadeBias = 0;
     uintptr_t pAimLead = 0, pSkill = 0;
+
+    // Optional bot spawn hook. OFF by default.
+    // Requires a known function address/signature for your exact ElDewrito build.
+    bool      spawnEnabled = false;
+    uintptr_t spawnFunc = 0;      // RVA or absolute, per [options].relative
+    int       spawnArg = 0;       // passed as first int arg when spawnArgType=int
+    std::string spawnArgType = "none"; // none | int
+    int       spawnCount = 1;     // how many bots per trigger
+    int       spawnHotkey = 0x75; // VK_F6
+    int       spawnDelayMs = 250; // delay between multiple spawns
 };
 
 Config loadConfig(const std::string& path);

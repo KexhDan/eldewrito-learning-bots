@@ -97,5 +97,13 @@ Config loadConfig(const std::string& path) {
     c.pAimLead       = addr("params.aimLead");
     c.pSkill         = addr("params.skill");
 
+    c.spawnEnabled = toInt(get("spawn.enabled", "0"), 0) != 0;
+    c.spawnFunc    = addr("spawn.func");
+    c.spawnArg     = toInt(get("spawn.arg", "0"), 0);
+    c.spawnArgType = get("spawn.argType", c.spawnArgType);
+    c.spawnCount   = std::max(1, num("spawn.count", c.spawnCount));
+    c.spawnHotkey  = num("spawn.hotkey", c.spawnHotkey);
+    c.spawnDelayMs = std::max(0, num("spawn.delayMs", c.spawnDelayMs));
+
     return c;
 }
