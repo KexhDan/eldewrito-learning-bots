@@ -73,3 +73,25 @@ preferredDist = 0x00000000
 grenadeBias   = 0x00000000
 aimLead       = 0x00000000
 skill         = 0x00000000
+
+; ---------------------------------------------------------------------------
+; SPAWN (optional, OFF by default - requires reverse engineering)
+; ---------------------------------------------------------------------------
+; This can call a function inside eldorado.exe when you press the hotkey.
+; It DOES NOT guess addresses. If spawn.func is 0 or spawn.enabled=0, nothing happens.
+;
+; DANGER: Wrong address/signature will crash the game. Use only on your exact build.
+; Workflow:
+;   1. Find the bot-spawn/player-add function in x64dbg/CE for ElDewrito 0.7.1.
+;   2. Set spawn.func to its RVA (if relative=1) or absolute address (relative=0).
+;   3. Set spawn.argType/arg to match the function signature you found.
+;   4. Set spawn.enabled=1, inject, enter Custom Game, press hotkey (default F6).
+
+[spawn]
+enabled = 0
+func    = 0x00000000
+argType = none    ; none | int
+arg     = 0
+count   = 1       ; bots to spawn per hotkey press
+hotkey  = 0x75    ; VK_F6
+delayMs = 250
